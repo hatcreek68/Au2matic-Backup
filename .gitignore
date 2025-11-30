@@ -1,0 +1,11 @@
+# Exclude config and log files
+backup-config.json
+backup-log.txt
+
+# Exclude ProgramData folder
+/ProgramData/
+
+# Exclude executables and temp files
+*.exe
+*.bak
+*.tmp
