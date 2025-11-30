@@ -1,6 +1,6 @@
 # Au2matic Backup
 
-This tool provides the critical "2" in a 3-2-1 backup strategy, by automatically creating a 2nd local copy of your data.  The tool is a GUI wrapper for robocopy, but adds convenient features like browsing to choose source and target directories, and logic to create a scheduled task, and removing old data. The tool also locks down the target directory so only the backup user and admins can view the copied data. 
+This tool provides the critical "2" in a 3-2-1 backup strategy, by automatically creating a 2nd local copy of your data.  The tool is a GUI wrapper for robocopy, but adds convenient features like file browsing to select source and target directories, logic to create a scheduled task, and a basic retention policy. The tool sets target directory permsissions so only the backup user and PC admins can view the copied data. 
 
 ## 3-2-1 Backup Strategy
 
@@ -8,7 +8,36 @@ This tool provides the critical "2" in a 3-2-1 backup strategy, by automatically
 - **2 different media types** (eg. NAS + copy on PC with 2nd HDD or external drive)
 - **1 offsite copy** (for disaster recovery)
 
-This tool handles the **"2 different media"** requirement by copying from one device (such as a NAS) to a local disk, providing protection against NAS failure, corruption, or accidental deletion.
+This tool handles the **"2 different media"** requirement by copying from one device (such as a NAS) to a local disk, providing protection against failure, corruption, or accidental deletion of the primary data.
+
+---
+
+## Manual Installation
+
+1. **Create the Program Folder**
+   - Manually create a folder:  
+     `C:\Program Files\Au2matic Backup`
+
+2. **Copy Scripts**
+   - Copy all `.ps1` files and the `README.md` into this folder.
+
+3. **Compile the Setup Script**
+   - Run the following in PowerShell (as Administrator):
+     ```powershell
+     .\Compile-PS1-to-Exe.ps1
+     ```
+   - This will generate `Setup-BackupJob.exe` in the same folder.
+
+4. **(Optional) Add Shortcut to Start Menu**
+   - Right-click `Setup-BackupJob.exe` → **Create shortcut**
+   - Move the shortcut to:
+     ```
+     C:\ProgramData\Microsoft\Windows\Start Menu\Programs
+     ```
+   - The shortcut will now appear in the Start Menu under "Programs".
+
+**Tip:**  
+You can rename the shortcut for easier identification (eg. Au2matic Backup)
 
 ---
 
@@ -42,19 +71,17 @@ You'll configure:
 
 ### 2. Run Backup Manually
 
-Test the backup:
+To run a backup immediately, open **Windows PowerShell** and execute:
 
 ```powershell
 .\Run-Backup.ps1
 ```
 
-### 3. Scheduled Task (Optional)
-
-If you chose automatic setup, the backup will run daily at your specified time. Otherwise, set it up manually in Task Scheduler.
+This will use your current configuration and log output to the current year's folder.  
+Check `backup-log.txt` for results and any warnings.
 
 ## File Structure
 
-```
 d:\TrueNAS backup\
 ├── Setup-BackupJob.ps1      # GUI setup (Au2matic Backup)
 ├── Run-Backup.ps1            # Main backup script (runs daily)
@@ -97,23 +124,6 @@ You can edit this file directly or use the GUI setup to modify settings.
 ### The 3-2-1 Problem
 Most home users rely solely on their NAS for data storage. While NAS setups can include snapshots and RAID storage, if the NAS fails, or data is lost from user error or system failure, your only copy of memorable photographs or critcal documents. This tool is intended to create the "second local copy" on a different device or media.
 
-### Advantages Over Commercial Solutions
-- **Purpose-Built**: Designed specifically for TrueNAS → Local backup workflow
-- **Year-Based Archival**: Automatic organization by year with configurable retention
-- **Multiple Sources**: One job backs up all your shares to organized subfolders
-- **Additive Safety**: Never deletes from backup (preserves accidentally deleted files)
-- **Zero Cost**: Free, open-source, fully customizable
-- **Simple Setup**: GUI configuration, no complex job management
-
-### vs. Commercial Backup Software
-Commercial tools like GoodSync ($50+) or SyncBackPro ($60+) can do similar things, but require:
-- Licensing costs
-- Learning their complex configuration systems
-- Adapting general-purpose tools to your specific workflow
-
-This tool does exactly what you need, nothing more, nothing less.
-
----
 
 ## Robocopy Parameters
 
@@ -264,3 +274,7 @@ For issues or questions:
 2. Verify source path is accessible
 3. Ensure sufficient disk space on target
 4. Run `.\Run-Backup.ps1` manually to see real-time output
+
+**Note:**  
+This tool is designed for **Windows 11** (and Windows 10/Server 2016 or later).  
+It does **not** support Linux or macOS.
