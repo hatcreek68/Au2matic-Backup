@@ -1,7 +1,7 @@
 <#
 
 .SYNOPSIS
-    TrueNAS Robocopy Backup Job
+    Robocopy Backup Job
 .DESCRIPTION
     Automated backup script that:
     - Reads configuration from backup-config.json

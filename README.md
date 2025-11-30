@@ -62,7 +62,7 @@ Run the GUI setup:
 ```
 
 You'll configure:
-- **Sources**: UNC paths to your TrueNAS shares (e.g., `\\truenas\photos`, `\\truenas\documents`)
+- **Sources**: UNC paths to your NAS shares (e.g., `\\nas\photos`, `\\nas\documents`)
 - **Target**: Local disk where backups are saved (default: same directory as scripts)
 - **Schedule**: Optional daily automated backup task
 - **Retention**: How many years to keep old backups (default: 2 years)
@@ -82,15 +82,15 @@ Check `backup-log.txt` for results and any warnings.
 
 ## File Structure
 
-d:\TrueNAS backup\
+d:\nas backup\
 ├── Setup-BackupJob.ps1      # GUI setup (Au2matic Backup)
 ├── Run-Backup.ps1            # Main backup script (runs daily)
 ├── backup-config.json        # Configuration file (auto-generated)
 ├── backup-log.txt            # Current log file
 ├── backup-log-*.txt          # Archived logs (when rotated)
 ├── 2025\                     # Year folder (auto-created)
-│   ├── truenas_photos\       # Backup of \\truenas\photos
-│   ├── truenas_documents\    # Backup of \\truenas\documents
+│   ├── nas_photos\       # Backup of \\nas\photos
+│   ├── nas_documents\    # Backup of \\nas\documents
 │   └── synology_media\       # Backup of \\synology\media
 ├── 2024\                     # Previous year
 └── README.md                 # This file
@@ -105,11 +105,11 @@ The `backup-config.json` file contains:
 ```json
 {
   "Sources": [
-    "\\\\truenas\\photos",
-    "\\\\truenas\\documents",
+    "\\\\nas\\photos",
+    "\\\\nas\\documents",
     "\\\\synology\\media"
   ],
-  "Target": "d:\\TrueNAS backup",
+  "Target": "d:\\nas backup",
   "MaxLogSizeMB": 25,
   "RetentionYears": 2,
   "Created": "2025-11-29 12:00:00",
@@ -182,7 +182,7 @@ For additional security, encrypt the backup drive with BitLocker:
 
 ### Running When Logged Off
 
-For the scheduled task to access TrueNAS shares when logged off, you must **store network credentials**.
+For the scheduled task to access nas shares when logged off, you must **store network credentials**.
 
 #### Check Current Credentials
 
@@ -191,23 +191,23 @@ For the scheduled task to access TrueNAS shares when logged off, you must **stor
 cmdkey /list
 ```
 
-Look for entries matching your TrueNAS server name.
+Look for entries matching your NAS server name.
 
 #### Store Credentials
 
 Run this **as the user who will run the backup** (before creating scheduled task):
 
 ```powershell
-# For each TrueNAS server, store credentials
-cmdkey /add:TRUENAS /user:admin /pass:YourPassword
+# For each NAS server, store credentials
+cmdkey /add:NAS /user:admin /pass:YourPassword
 
 # Examples:
-cmdkey /add:truenas.local /user:admin /pass:MyTrueNASPass
+cmdkey /add:NAS.local /user:admin /pass:MyNASPass
 cmdkey /add:192.168.1.100 /user:backup_user /pass:SecurePass123
 ```
 
 Replace:
-- `TRUENAS` - Server name or IP from your UNC paths
+- `NAS` - Server name or IP from your UNC paths
 - `admin` - Username with read access to shares
 - `YourPassword` - The actual password
 
@@ -218,7 +218,7 @@ The backup script will **warn you** if credentials are missing:
 ```
 CREDENTIAL WARNING
 ======================================
-No stored credentials found for: \\truenas
+No stored credentials found for: \\NAS
 No stored credentials found for: \\synology
 
 Scheduled task may fail when logged off!
@@ -238,13 +238,13 @@ Ensure you're running as Administrator for full file access.
 ### Credential warnings when running backup
 The script will warn if network credentials are missing:
 ```
-No stored credentials found for: \\truenas
+No stored credentials found for: \\NAS
 ```
 Fix by storing credentials (see "Running When Logged Off" section above).
 
 ### Scheduled task not running
 1. Open Task Scheduler (`taskschd.msc`)
-2. Find "TrueNAS-Backup" task
+2. Find "NAS-Backup" task
 3. Check "Run with highest privileges" is enabled
 4. Verify the account has access to source/target paths
 
@@ -257,11 +257,11 @@ If you prefer manual setup:
 
 1. Open **Task Scheduler** (`taskschd.msc`)
 2. Create Basic Task:
-   - Name: `TrueNAS-Backup`
+   - Name: `NAS-Backup`
    - Trigger: Daily at your preferred time
    - Action: Start a program
    - Program: `powershell.exe`
-   - Arguments: `-NoProfile -ExecutionPolicy Bypass -File "d:\TrueNAS backup\Run-Backup.ps1"`
+   - Arguments: `-NoProfile -ExecutionPolicy Bypass -File "d:\nas backup\Run-Backup.ps1"`
 3. Edit task properties:
    - ☑ Run whether user is logged on or not
    - ☑ Run with highest privileges
